@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriagemÁgil | Classificação de Risco Digital & Telemedicina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand">
+        <div class="brand-logo"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div class="brand-text">
+          <h1>Triagem<span>Ágil</span></h1>
+          <p>Protocolo de Manchester &amp; Telemedicina</p>
+        </div>
+      </div>
+
+      <nav class="role-switcher">
+        <button type="button" class="role-btn active" onclick="mudarAba('view-paciente', this)">
+          <i class="fa-solid fa-user-injured"></i> Visão Paciente
+        </button>
+        <button type="button" class="role-btn" onclick="mudarAba('view-medico', this)">
+          <i class="fa-solid fa-user-doctor"></i> Médico Home Office
+          <span class="badge-count" id="badge-fila-medico">2</span>
+        </button>
+        <button type="button" class="role-btn" onclick="mudarAba('view-gestor', this)">
+          <i class="fa-solid fa-hospital"></i> Gestão UBS / Hospital
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banca-bar">
+    <div class="container banca-bar-content">
+      <span class="banca-label">
+        <i class="fa-solid fa-flask"></i> <strong>Simulador de Banca (Testes Rápidos):</strong>
+      </span>
+      <div class="banca-actions">
+        <button type="button" class="sim-btn sim-verde" onclick="simularBanca('verde')">Simular Caso Leve (Verde)</button>
+        <button type="button" class="sim-btn sim-amarelo" onclick="simularBanca('amarelo')">Simular Caso Moderado (Amarelo)</button>
+        <button type="button" class="sim-btn sim-vermelho" onclick="simularBanca('vermelho')">Simular Emergência (Vermelho)</button>
+        <button type="button" class="sim-btn sim-reset" onclick="reiniciarFluxo()">
+          <i class="fa-solid fa-rotate-right"></i> Reiniciar Fluxo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container main-wrapper">
+
+    <!-- 1. VISÃO PACIENTE -->
+    <section id="view-paciente" class="view-section active">
+      <div class="ethics-banner">
+        <i class="fa-solid fa-shield-halved"></i>
+        <p><strong>Apoio à Decisão Clínica:</strong> Pré-triagem baseada no Protocolo de Manchester. Em risco iminente de vida, ligue imediatamente para o <strong>SAMU (192)</strong>.</p>
+      </div>
+
+      <ol class="stepper">
+        <li class="step active" id="step-1"><span class="step-num">1</span><span class="step-label">Identificação &amp; Sintomas</span></li>
+        <li class="step" id="step-2"><span class="step-num">2</span><span class="step-label">Pulseira de Risco</span></li>
+        <li class="step" id="step-3"><span class="step-num">3</span><span class="step-label">Médico Clínico Online</span></li>
+        <li class="step" id="step-4"><span class="step-num">4</span><span class="step-label">Teleconsulta &amp; Conduta</span></li>
+      </ol>
+
+      <!-- ETAPA 1 -->
+      <div id="paciente-etapa-triagem" class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-clipboard-check"></i> Avaliação Inicial de Saúde</h2>
+          <p>Preencha seus dados e marque o que está sentindo agora para classificarmos seu nível de prioridade.</p>
+        </div>
+
+        <div id="form-triagem" class="triagem-form">
+          <fieldset class="form-group-grid">
+            <div class="input-box">
+              <label for="pac-nome">Nome Completo *</label>
+              <input type="text" id="pac-nome" placeholder="Ex: Maria Oliveira Silva" />
+            </div>
+            <div class="input-box">
+              <label for="pac-idade">Idade *</label>
+              <input type="number" id="pac-idade" min="0" max="120" placeholder="Ex: 34" />
+            </div>
+            <div class="input-box">
+              <label for="pac-unidade">Unidade de Referência (UBS / Hospital)</label>
+              <select id="pac-unidade">
+                <option value="UBS Central - Atendimento Municipal (SUS)">UBS Central - Atendimento Municipal (SUS)</option>
+                <option value="UPA 24h - Pronto Atendimento">UPA 24h - Pronto Atendimento</option>
+                <option value="Hospital Santa Casa - Convênio/Particular">Hospital Santa Casa - Convênio/Particular</option>
+              </select>
+            </div>
+            <div class="input-box">
+              <label for="pac-duracao">Há quanto tempo começaram os sintomas? *</label>
+              <select id="pac-duracao">
+                <option value="agora">Há menos de 1 hora (súbito)</option>
+                <option value="hoje">Hoje (nas últimas 24 horas)</option>
+                <option value="dias" selected>De 2 a 5 dias</option>
+                <option value="semanas">Mais de 1 semana</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset class="vitals-box">
+            <legend><i class="fa-solid fa-heart-circle-bolt"></i> Sinais Vitais (Opcional)</legend>
+            <div class="vitals-grid">
+              <div class="input-box">
+                <label for="pac-temp">Temperatura (°C)</label>
+                <input type="number" id="pac-temp" step="0.1" placeholder="Ex: 37.8" />
+              </div>
+              <div class="input-box">
+                <label for="pac-saturacao">Oxigenação / SpO₂ (%)</label>
+                <input type="number" id="pac-saturacao" min="50" max="100" placeholder="Ex: 98" />
+              </div>
+              <div class="input-box">
+                <label for="pac-pressao">Pressão Arterial</label>
+                <input type="text" id="pac-pressao" placeholder="Ex: 120/80" />
+              </div>
+              <div class="input-box">
+                <label for="pac-dor">Nível de Dor (0 a 10): <strong id="valor-dor">2</strong></label>
+                <input type="range" id="pac-dor" min="0" max="10" value="2" oninput="document.getElementById('valor-dor').textContent = this.value" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="symptoms-box">
+            <legend><i class="fa-solid fa-stethoscope"></i> Selecione os sintomas presentes no momento *</legend>
+            <div class="symptoms-grid">
+              <label class="symptom-item critical">
+                <input type="checkbox" name="sintoma" value="dor_peito" />
+                <span><i class="fa-solid fa-heart-crack"></i> Dor forte ou aperto no peito</span>
+              </label>
+              <label class="symptom-item critical">
+                <input type="checkbox" name="sintoma" value="falta_ar" />
+                <span><i class="fa-solid fa-lungs"></i> Falta de ar intensa / dificuldade para respirar</span>
+              </label>
+              <label class="symptom-item critical">
+                <input type="checkbox" name="sintoma" value="desmaio_confusao" />
+                <span><i class="fa-solid fa-brain"></i> Desmaio, convulsão ou confusão mental</span>
+              </label>
+              <label class="symptom-item warning">
+                <input type="checkbox" name="sintoma" value="febre_alta" />
+                <span><i class="fa-solid fa-temperature-high"></i> Febre alta (acima de 38,5 °C)</span>
+              </label>
+              <label class="symptom-item warning">
+                <input type="checkbox" name="sintoma" value="vomito_persistente" />
+                <span><i class="fa-solid fa-face-dizzy"></i> Vômitos persistentes ou tontura forte</span>
+              </label>
+              <label class="symptom-item warning">
+                <input type="checkbox" name="sintoma" value="dor_abdominal" />
+                <span><i class="fa-solid fa-person-dots-from-line"></i> Dor abdominal moderada a forte</span>
+              </label>
+              <label class="symptom-item mild">
+                <input type="checkbox" name="sintoma" value="dor_garganta_coriza" />
+                <span><i class="fa-solid fa-head-side-cough"></i> Dor de garganta, tosse leve ou coriza</span>
+              </label>
+              <label class="symptom-item mild">
+                <input type="checkbox" name="sintoma" value="dor_cabeca_leve" />
+                <span><i class="fa-solid fa-head-side-virus"></i> Dor de cabeça leve ou mal-estar</span>
+              </label>
+              <label class="symptom-item mild">
+                <input type="checkbox" name="sintoma" value="receita_orientacao" />
+                <span><i class="fa-solid fa-file-prescription"></i> Renovação de receita / orientação médica</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="input-box">
+            <label for="pac-descricao">Descreva com suas palavras o que está sentindo</label>
+            <textarea id="pac-descricao" rows="3" placeholder="Ex: Comecei com dor de garganta ontem à noite."></textarea>
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="btn btn-primary btn-lg" onclick="gerarPulseira()">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Analisar Risco &amp; Gerar Pulseira Digital
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 2 e 3: PULSEIRA E MÉDICOS -->
+      <div id="paciente-etapa-resultado" class="card hidden">
+        <div class="wristband-header" id="wristband-banner">
+          <div class="wristband-badge">
+            <i class="fa-solid fa-id-badge"></i>
+            <span id="risco-cor-titulo">CLASSIFICAÇÃO: VERDE</span>
+          </div>
+          <p class="wristband-time" id="risco-tempo-alvo">Tempo alvo: até 120 minutos</p>
+        </div>
+
+        <div class="result-body">
+          <div class="result-summary">
+            <h3><i class="fa-solid fa-circle-info"></i> Recomendação Clínica Imediata</h3>
+            <p id="risco-orientacao-texto"></p>
+
+            <div id="alerta-emergencia-box" class="emergency-alert hidden">
+              <h4><i class="fa-solid fa-triangle-exclamation"></i> ATENÇÃO: PROCURE ATENDIMENTO PRESENCIAL IMEDIATO!</h4>
+              <p>Seus sintomas indicam risco elevado. Não aguarde atendimento online.</p>
+              <div class="emergency-actions">
+                <a href="tel:192" class="btn btn-danger"><i class="fa-solid fa-phone-volume"></i> Ligar SAMU 192</a>
+                <button type="button" class="btn btn-outline-danger" onclick="alert('📍 UPA 24h Barris (1,8 km)\nStatus: Aberta • Sala Vermelha disponível\nSua ficha já foi pré-notificada à recepção!')">
+                  <i class="fa-solid fa-location-dot"></i> UPA 24h Mais Próxima (1,8 km - Aberta)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="triage-ticket">
+            <h4>Protocolo #<span id="ticket-id">TA-2026</span></h4>
+            <ul>
+              <li><strong>Paciente:</strong> <span id="ticket-nome">-</span></li>
+              <li><strong>Idade:</strong> <span id="ticket-idade">-</span></li>
+              <li><strong>Unidade:</strong> <span id="ticket-unidade">-</span></li>
+              <li><strong>Sintomas:</strong> <span id="ticket-sintomas">-</span></li>
+              <li><strong>Dor:</strong> <span id="ticket-dor">-</span>/10</li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="voltarTriagem()">
+              <i class="fa-solid fa-pen-to-square"></i> Alterar Sintomas
+            </button>
+          </aside>
+        </div>
+
+        <div id="secao-medicos-disponiveis" class="doctors-section">
+          <div class="section-title-row">
+            <div>
+              <h3><i class="fa-solid fa-laptop-medical"></i> Médicos Clínicos Disponíveis Agora (Home Office)</h3>
+              <p>Selecione um profissional credenciado para iniciar seu teleatendimento imediato.</p>
+            </div>
+            <span class="online-pill"><span class="dot-pulse"></span> 3 Clínicos Online</span>
+          </div>
+
+          <div class="doctors-grid">
+            <article class="doctor-card">
+              <div class="doc-top">
+                <div class="doc-avatar">DR</div>
+                <div>
+                  <h4>Dr. Rafael Mendes</h4>
+                  <p class="doc-crm">Clínico Geral • CRM-BA 28.419</p>
+                  <span class="doc-status available">Disponível agora</span>
+                </div>
+              </div>
+              <p class="doc-bio">Especialista em Atenção Primária e Telemedicina. 6 anos de experiência.</p>
+              <div class="doc-meta">
+                <span><i class="fa-solid fa-star"></i> 4.9 (312 atend.)</span>
+                <span><i class="fa-solid fa-building-user"></i> SUS / Convênio</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="iniciarTeleconsulta('Dr. Rafael Mendes (CRM-BA 28.419)')">
+                <i class="fa-solid fa-video"></i> Iniciar Teleconsulta Agora
+              </button>
+            </article>
+
+            <article class="doctor-card">
+              <div class="doc-top">
+                <div class="doc-avatar">DC</div>
+                <div>
+                  <h4>Dra. Camila Vasconcelos</h4>
+                  <p class="doc-crm">Clínica Médica • CRM-BA 31.902</p>
+                  <span class="doc-status available">Disponível agora</span>
+                </div>
+              </div>
+              <p class="doc-bio">Atuação em triagem clínica, síndromes gripais e acompanhamento preventivo.</p>
+              <div class="doc-meta">
+                <span><i class="fa-solid fa-star"></i> 5.0 (489 atend.)</span>
+                <span><i class="fa-solid fa-building-user"></i> SUS / Particular</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="iniciarTeleconsulta('Dra. Camila Vasconcelos (CRM-BA 31.902)')">
+                <i class="fa-solid fa-video"></i> Iniciar Teleconsulta Agora
+              </button>
+            </article>
+
+            <article class="doctor-card">
+              <div class="doc-top">
+                <div class="doc-avatar">DL</div>
+                <div>
+                  <h4>Dr. Lucas Ferreira</h4>
+                  <p class="doc-crm">Médico de Família • CRM-BA 25.774</p>
+                  <span class="doc-status busy">Em consulta (est. 4 min)</span>
+                </div>
+              </div>
+              <p class="doc-bio">Médico da Estratégia Saúde da Família (ESF), focado em resolutividade clínica.</p>
+              <div class="doc-meta">
+                <span><i class="fa-solid fa-star"></i> 4.8 (205 atend.)</span>
+                <span><i class="fa-solid fa-building-user"></i> Rede Municipal</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-block" onclick="iniciarTeleconsulta('Dr. Lucas Ferreira (CRM-BA 25.774)')">
+                <i class="fa-solid fa-clock"></i> Entrar na Fila (1º lugar)
+              </button>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: SALA DE TELECONSULTA -->
+      <div id="paciente-etapa-teleconsulta" class="card hidden">
+        <div class="tele-header">
+          <div>
+            <span class="live-badge"><i class="fa-solid fa-circle"></i> TELEATENDIMENTO EM ANDAMENTO</span>
+            <h3 id="tele-nome-medico">Consulta com Dr. Rafael Mendes</h3>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="encerrarConsulta()">
+            <i class="fa-solid fa-phone-slash"></i> Encerrar Consulta
+          </button>
+        </div>
+
+        <div class="tele-workspace">
+          <div class="video-stage">
+            <div class="video-main">
+              <div class="video-placeholder">
+                <i class="fa-solid fa-user-doctor"></i>
+                <p id="video-medico-label">Dr. Rafael Mendes • Vídeo Criptografado</p>
+                <span class="connection-quality"><i class="fa-solid fa-signal"></i> Conexão Estável HD</span>
+              </div>
+              <div class="video-pip"><i class="fa-solid fa-user"></i><span>Você</span></div>
+            </div>
+            <div class="video-controls">
+              <button type="button" class="ctrl-btn active"><i class="fa-solid fa-microphone"></i></button>
+              <button type="button" class="ctrl-btn active"><i class="fa-solid fa-video"></i></button>
+              <button type="button" class="ctrl-btn"><i class="fa-solid fa-file-arrow-up"></i> Anexar Exame</button>
+            </div>
+          </div>
+
+          <div class="tele-sidebar">
+            <div class="chat-box">
+              <div class="chat-header"><i class="fa-solid fa-comments"></i> Chat da Consulta</div>
+              <div class="chat-messages" id="tele-chat-messages"></div>
+              <div class="chat-input-area">
+                <input type="text" id="input-chat-tele" placeholder="Digite sua mensagem ao médico..." />
+                <button type="button" class="btn btn-primary" onclick="enviarMensagemChat()"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+            </div>
+
+            <div class="prescription-box">
+              <h4><i class="fa-solid fa-file-signature"></i> Conduta &amp; Receita Digital (ICP-Brasil)</h4>
+              <p id="texto-receita-paciente">Aguardando emissão do médico ao final do atendimento...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VISÃO MÉDICO HOME OFFICE -->
+    <section id="view-medico" class="view-section hidden">
+      <div class="card">
+        <div class="doctor-panel-header">
+          <div>
+            <h2><i class="fa-solid fa-laptop-medical"></i> Estação Médica Remota (Home Office)</h2>
+            <p>Dr. Rafael Mendes • CRM-BA 28.419 • Clínico Geral</p>
+          </div>
+          <div class="status-toggle-box">
+            <label for="medico-status-select">Status de Plantão:</label>
+            <select id="medico-status-select">
+              <option value="online" selected>🟢 Online (Recebendo pacientes)</option>
+              <option value="pausa">🟡 Em Pausa</option>
+              <option value="offline">🔴 Offline</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="doctor-workspace">
+          <div class="queue-panel">
+            <h3><i class="fa-solid fa-list-ol"></i> Fila de Atendimento (Por Gravidade)</h3>
+            <ul class="patient-queue-list" id="lista-fila-medica"></ul>
+          </div>
+
+          <div class="clinical-record-panel">
+            <h3><i class="fa-solid fa-notes-medical"></i> Prontuário de Pré-Triagem Selecionado</h3>
+            <div id="detalhe-paciente-medico" class="record-details"></div>
+
+            <div class="conduct-form">
+              <label for="medico-prescricao">Prescrição / Orientação Médica Digital:</label>
+              <textarea id="medico-prescricao" rows="4" placeholder="Ex: Hidratação oral, Dipirona 500mg se houver dor ou febre, repouso por 48h."></textarea>
+              <button type="button" class="btn btn-primary" onclick="assinarReceita()">
+                <i class="fa-solid fa-signature"></i> Assinar &amp; Enviar Receita ao Paciente
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VISÃO GESTÃO UBS / HOSPITAL -->
+    <section id="view-gestor" class="view-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-chart-line"></i> Painel de Gestão em Saúde (UBS &amp; Pronto-Socorro)</h2>
+          <p>Monitoramento em tempo real do desafogamento das filas presenciais e eficiência da triagem digital.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-icon blue"><i class="fa-solid fa-users-viewfinder"></i></span>
+            <div>
+              <span class="kpi-value" id="kpi-total-triagens">148</span>
+              <span class="kpi-label">Triagens Digitais Hoje</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon green"><i class="fa-solid fa-hospital-user"></i></span>
+            <div>
+              <span class="kpi-value">64%</span>
+              <span class="kpi-label">Evitaram Fila Presencial</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon yellow"><i class="fa-solid fa-stopwatch"></i></span>
+            <div>
+              <span class="kpi-value">11 min</span>
+              <span class="kpi-label">Tempo Médio 1º Atendimento</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon red"><i class="fa-solid fa-truck-medical"></i></span>
+            <div>
+              <span class="kpi-value" id="kpi-emergencias">7</span>
+              <span class="kpi-label">Emergências Encaminhadas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="manchester-distribution">
+          <h3>Distribuição das Pulseiras de Risco (Hoje)</h3>
+          <div class="dist-bars">
+            <div class="dist-row">
+              <span class="dist-tag tag-vermelho">Vermelho (Emergência)</span>
+              <div class="bar-track"><div class="bar-fill fill-vermelho" style="width: 5%;"></div></div>
+              <span>5% (SAMU / Sala Vermelha)</span>
+            </div>
+            <div class="dist-row">
+              <span class="dist-tag tag-laranja">Laranja (Muito Urgente)</span>
+              <div class="bar-track"><div class="bar-fill fill-laranja" style="width: 11%;"></div></div>
+              <span>11% (Encaminhado UPA)</span>
+            </div>
+            <div class="dist-row">
+              <span class="dist-tag tag-amarelo">Amarelo (Urgente)</span>
+              <div class="bar-track"><div class="bar-fill fill-amarelo" style="width: 20%;"></div></div>
+              <span>20% (Teleconsulta Prioritária)</span>
+            </div>
+            <div class="dist-row">
+              <span class="dist-tag tag-verde">Verde (Pouco Urgente)</span>
+              <div class="bar-track"><div class="bar-fill fill-verde" style="width: 46%;"></div></div>
+              <span>46% (Resolvido Online)</span>
+            </div>
+            <div class="dist-row">
+              <span class="dist-tag tag-azul">Azul (Não Urgente)</span>
+              <div class="bar-track"><div class="bar-fill fill-azul" style="width: 18%;"></div></div>
+              <span>18% (Orientação / Receita)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p><strong>TriagemÁgil</strong> — Projeto de Conclusão de Curso (TCC)</p>
+      <p>Protocolo de Manchester &amp; Telemedicina • HTML5 • CSS3 • JavaScript</p>
+    </div>
+  </footer>
+
+  <script>
+    const PRIORIDADE_PESO = { vermelho: 5, laranja: 4, amarelo: 3, verde: 2, azul: 1 };
+
+    const SYMPTOM_LABELS = {
+      dor_peito: 'Dor forte ou aperto no peito',
+      falta_ar: 'Falta de ar intensa',
+      desmaio_confusao: 'Desmaio / confusão mental',
+      febre_alta: 'Febre alta (> 38,5 °C)',
+      vomito_persistente: 'Vômitos persistentes / tontura',
+      dor_abdominal: 'Dor abdominal moderada/forte',
+      dor_garganta_coriza: 'Dor de garganta, tosse ou coriza',
+      dor_cabeca_leve: 'Dor de cabeça leve / mal-estar',
+      receita_orientacao: 'Renovação de receita / orientação'
+    };
+
+    const PESOS_SINTOMAS = {
+      dor_peito: 100,
+      falta_ar: 100,
+      desmaio_confusao: 100,
+      febre_alta: 45,
+      vomito_persistente: 40,
+      dor_abdominal: 40,
+      dor_garganta_coriza: 15,
+      dor_cabeca_leve: 15,
+      receita_orientacao: 5
+    };
+
+    let state = {
+      filaMedica: [
+        {
+          id: 'TA-1041',
+          nome: 'Carlos Eduardo Santos',
+          idade: 47,
+          unidade: 'UPA 24h - Pronto Atendimento',
+          risco: 'amarelo',
+          riscoTitulo: 'AMARELO (URGENTE)',
+          sintomas: ['Febre alta (> 38,5 °C)', 'Dor abdominal moderada/forte'],
+          sinaisVitais: 'Temp: 38.9°C | SpO₂: 96% | PA: 130/85',
+          dor: 7,
+          descricao: 'Febre desde ontem à noite e dor no lado direito do abdômen.',
+          hora: '10:18',
+          receita: ''
+        },
+        {
+          id: 'TA-1042',
+          nome: 'Juliana Almeida Costa',
+          idade: 26,
+          unidade: 'UBS Central - Atendimento Municipal (SUS)',
+          risco: 'verde',
+          riscoTitulo: 'VERDE (POUCO URGENTE)',
+          sintomas: ['Dor de garganta, tosse ou coriza'],
+          sinaisVitais: 'Temp: 36.8°C | SpO₂: 99% | PA: 110/70',
+          dor: 3,
+          descricao: 'Garganta arranhando há 2 dias e coriza leve, sem falta de ar.',
+          hora: '10:25',
+          receita: ''
+        }
+      ],
+      pacienteAtual: null,
+      pacienteSelecionadoMedicoId: 'TA-1041',
+      medicoAtivo: 'Dr. Rafael Mendes (CRM-BA 28.419)',
+      totalTriagensHoje: 148,
+      totalEmergenciasHoje: 7
+    };
+
+    function mudarAba(viewId, botaoClicado) {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      if (botaoClicado) botaoClicado.classList.add('active');
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== viewId);
+      });
+      if (viewId === 'view-medico') renderFilaMedica();
+    }
+
+    function setPacienteStep(stepNum) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step-' + i);
+        el.classList.remove('active', 'completed');
+        if (i < stepNum) el.classList.add('completed');
+        else if (i === stepNum) el.classList.add('active');
+      }
+    }
+
+    function gerarPulseira() {
+      const nome = document.getElementById('pac-nome').value.trim();
+      const idade = document.getElementById('pac-idade').value;
+      const unidade = document.getElementById('pac-unidade').value;
+      const duracao = document.getElementById('pac-duracao').value;
+      const temperatura = document.getElementById('pac-temp').value.trim();
+      const saturacao = document.getElementById('pac-saturacao').value.trim();
+      const pressao = document.getElementById('pac-pressao').value.trim();
+      const dor = parseInt(document.getElementById('pac-dor').value, 10) || 0;
+      const descricao = document.getElementById('pac-descricao').value.trim();
+
+      if (!nome || !idade) {
+        alert('Por favor, preencha o Nome Completo e a Idade.');
+        return;
+      }
+
+      const checkedBoxes = Array.from(document.querySelectorAll('input[name="sintoma"]:checked'));
+      if (checkedBoxes.length === 0) {
+        alert('Por favor, marque pelo menos um sintoma ou motivo de atendimento.');
+        return;
+      }
+
+      let pontuacao = 0;
+      const sintomasNomes = [];
+      const fatoresRisco = [];
+
+      checkedBoxes.forEach(cb => {
+        const k = cb.value;
+        const peso = PESOS_SINTOMAS[k] || 10;
+        pontuacao += peso;
+        const label = SYMPTOM_LABELS[k] || k;
+        sintomasNomes.push(label);
+        if (peso >= 40) fatoresRisco.push(label);
+      });
+
+      const temp = parseFloat(temperatura);
+      if (!isNaN(temp) && temp >= 35 && temp <= 43) {
+        if (temp >= 39.5) {
+          pontuacao += 45;
+          fatoresRisco.push(`Febre muito alta (${temp}°C)`);
+        } else if (temp >= 38.0) {
+          pontuacao += 25;
+          fatoresRisco.push(`Estado febril (${temp}°C)`);
+        }
+      }
+
+      const spo2 = parseInt(saturacao, 10);
+      if (!isNaN(spo2) && spo2 >= 50 && spo2 <= 100) {
+        if (spo2 < 90) {
+          pontuacao += 100;
+          fatoresRisco.push(`Hipóxia grave (SpO₂ ${spo2}%)`);
+        } else if (spo2 <= 93) {
+          pontuacao += 55;
+          fatoresRisco.push(`Queda de oxigenação (SpO₂ ${spo2}%)`);
+        }
+      }
+
+      if (dor >= 9) {
+        pontuacao += 60;
+        fatoresRisco.push(`Dor intensa (${dor}/10)`);
+      } else if (dor >= 7) {
+        pontuacao += 30;
+        fatoresRisco.push(`Dor moderada a forte (${dor}/10)`);
+      } else if (dor >= 4) {
+        pontuacao += 10;
+      }
+
+      if (duracao === 'agora' && pontuacao >= 40) {
+        pontuacao += 15;
+        fatoresRisco.push('Início súbito (< 1h)');
+      }
+
+      let cor = 'azul',
+          titulo = 'CLASSIFICAÇÃO: AZUL (NÃO URGENTE)',
+          tempoAlvo = 'Tempo alvo: até 240 minutos',
+          orientacao = 'Atendimento eletivo, renovação de receita ou orientação preventiva. Você pode iniciar uma teleconsulta tranquila com um médico clínico online abaixo.',
+          emergencia = false;
+
+      if (pontuacao >= 100) {
+        cor = 'vermelho';
+        titulo = 'CLASSIFICAÇÃO: VERMELHO (EMERGÊNCIA)';
+        tempoAlvo = 'Atendimento IMEDIATO (0 minutos)';
+        orientacao = 'Risco iminente de vida detectado. NÃO aguarde teleconsulta. Acione o SAMU (192) ou dirija-se imediatamente à Sala Vermelha da UPA/Hospital mais próximo.';
+        emergencia = true;
+      } else if (pontuacao >= 70) {
+        cor = 'laranja';
+        titulo = 'CLASSIFICAÇÃO: LARANJA (MUITO URGENTE)';
+        tempoAlvo = 'Tempo alvo: até 10 minutos';
+        orientacao = 'Quadro agudo de alta prioridade. Recomendamos encaminhamento presencial rápido a um Pronto-Socorro / UPA 24h.';
+        emergencia = true;
+      } else if (pontuacao >= 40) {
+        cor = 'amarelo';
+        titulo = 'CLASSIFICAÇÃO: AMARELO (URGENTE)';
+        tempoAlvo = 'Tempo alvo: até 50 minutos (Prioridade na Teleconsulta)';
+        orientacao = 'Seus sintomas exigem avaliação clínica breve, sem risco imediato de vida. Você recebeu prioridade na fila online para falar com um médico clínico em home office.';
+      } else if (pontuacao >= 15) {
+        cor = 'verde';
+        titulo = 'CLASSIFICAÇÃO: VERDE (POUCO URGENTE)';
+        tempoAlvo = 'Tempo alvo: até 120 minutos';
+        orientacao = 'Quadro de baixa complexidade clínica. Ideal para resolução 100% online: escolha um médico clínico disponível abaixo para receber diagnóstico e receita digital sem sair de casa.';
+      }
+
+      const resumoCritico = fatoresRisco.length > 0
+        ? ` Critérios identificados: ${fatoresRisco.join('; ')}.`
+        : ' Critérios identificados: Sintomas leves ou eletivos com sinais vitais estáveis.';
+
+      const protocoloId = 'TA-' + Math.floor(2000 + Math.random() * 7999);
+      const horaFormatada = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const sinaisVitaisTexto = [
+        temperatura ? `Temp: ${temperatura}°C` : null,
+        saturacao ? `SpO₂: ${saturacao}%` : null,
+        pressao ? `PA: ${pressao}` : null
+      ].filter(Boolean).join(' | ') || 'Estáveis / Não aferidos';
+
+      const novoPaciente = {
+        id: protocoloId, nome, idade, unidade, risco: cor,
+        riscoTitulo: titulo.replace('CLASSIFICAÇÃO: ', ''),
+        sintomas: sintomasNomes, sinaisVitais: sinaisVitaisTexto,
+        dor, descricao: descricao || 'Sem observações adicionais.',
+        hora: horaFormatada, receita: ''
+      };
+
+      state.pacienteAtual = novoPaciente;
+      state.pacienteSelecionadoMedicoId = protocoloId;
+      state.filaMedica.push(novoPaciente);
+
+      state.totalTriagensHoje += 1;
+      document.getElementById('kpi-total-triagens').textContent = state.totalTriagensHoje;
+      if (emergencia) {
+        state.totalEmergenciasHoje += 1;
+        document.getElementById('kpi-emergencias').textContent = state.totalEmergenciasHoje;
+      }
+
+      document.getElementById('wristband-banner').className = 'wristband-header wristband-' + cor;
+      document.getElementById('risco-cor-titulo').textContent = titulo;
+      document.getElementById('risco-tempo-alvo').textContent = tempoAlvo;
+      document.getElementById('risco-orientacao-texto').textContent = orientacao + resumoCritico;
+
+      document.getElementById('ticket-id').textContent = protocoloId;
+      document.getElementById('ticket-nome').textContent = nome;
+      document.getElementById('ticket-idade').textContent = idade + ' anos';
+      document.getElementById('ticket-unidade').textContent = unidade;
+      document.getElementById('ticket-sintomas').textContent = sintomasNomes.join(', ');
+      document.getElementById('ticket-dor').textContent = dor;
+
+      document.getElementById('alerta-emergencia-box').classList.toggle('hidden', !emergencia);
+      document.getElementById('secao-medicos-disponiveis').classList.toggle('hidden', emergencia);
+
+      document.getElementById('paciente-etapa-triagem').classList.add('hidden');
+      document.getElementById('paciente-etapa-teleconsulta').classList.add('hidden');
+      document.getElementById('paciente-etapa-resultado').classList.remove('hidden');
+
+      setPacienteStep(emergencia ? 2 : 3);
+      renderFilaMedica();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function voltarTriagem() {
+      document.getElementById('paciente-etapa-resultado').classList.add('hidden');
+      document.getElementById('paciente-etapa-triagem').classList.remove('hidden');
+      setPacienteStep(1);
+    }
+
+    function iniciarTeleconsulta(medicoEscolhido) {
+      state.medicoAtivo = medicoEscolhido;
+      document.getElementById('tele-nome-medico').textContent = 'Consulta com ' + medicoEscolhido;
+      document.getElementById('video-medico-label').textContent = medicoEscolhido + ' • Vídeo Criptografado';
+
+      const nomePac = state.pacienteAtual ? state.pacienteAtual.nome.split(' ')[0] : 'Paciente';
+      const corPac = state.pacienteAtual ? state.pacienteAtual.risco.toUpperCase() : 'VERDE';
+
+      document.getElementById('tele-chat-messages').innerHTML = `
+        <div class="msg msg-system">Ficha #${state.pacienteAtual?.id || 'TA-2026'} (Pulseira ${corPac}) sincronizada.</div>
+        <div class="msg msg-doc"><strong>${medicoEscolhido.split(' (')[0]}:</strong> Olá, ${nomePac}! Já recebi seus sintomas. Como você está agora?</div>
+      `;
+      document.getElementById('texto-receita-paciente').textContent = 'Aguardando emissão do médico ao final do atendimento...';
+
+      document.getElementById('paciente-etapa-resultado').classList.add('hidden');
+      document.getElementById('paciente-etapa-teleconsulta').classList.remove('hidden');
+      setPacienteStep(4);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function enviarMensagemChat() {
+      const input = document.getElementById('input-chat-tele');
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const chat = document.getElementById('tele-chat-messages');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'msg msg-user';
+      userBubble.textContent = texto;
+      chat.appendChild(userBubble);
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+
+      setTimeout(() => {
+        const docBubble = document.createElement('div');
+        docBubble.className = 'msg msg-doc';
+        docBubble.innerHTML = `<strong>${state.medicoAtivo.split(' (')[0]}:</strong> Certo, anotei no prontuário. Vou emitir sua receita digital agora.`;
+        chat.appendChild(docBubble);
+        chat.scrollTop = chat.scrollHeight;
+      }, 800);
+    }
+
+    function encerrarConsulta() {
+      alert('Teleconsulta encerrada com sucesso!');
+      document.getElementById('paciente-etapa-teleconsulta').classList.add('hidden');
+      document.getElementById('paciente-etapa-resultado').classList.remove('hidden');
+      setPacienteStep(3);
+    }
+
+    function renderFilaMedica() {
+      const filaOrdenada = [...state.filaMedica].sort((a, b) => PRIORIDADE_PESO[b.risco] - PRIORIDADE_PESO[a.risco]);
+      document.getElementById('badge-fila-medico').textContent = filaOrdenada.length;
+      const lista = document.getElementById('lista-fila-medica');
+      lista.innerHTML = '';
+
+      filaOrdenada.forEach(pac => {
+        const li = document.createElement('li');
+        li.className = `queue-item risk-${pac.risco} ${pac.id === state.pacienteSelecionadoMedicoId ? 'selected' : ''}`;
+        li.innerHTML = `
+          <div class="queue-item-top">
+            <strong>${pac.nome} (${pac.idade}a)</strong>
+            <span class="risk-pill ${pac.risco}">${pac.risco}</span>
+          </div>
+          <div style="font-size: 0.82rem; color: #475569;">${pac.sintomas.slice(0, 2).join(', ')} • <em>${pac.hora}</em></div>
+        `;
+        li.onclick = () => {
+          state.pacienteSelecionadoMedicoId = pac.id;
+          renderFilaMedica();
+        };
+        lista.appendChild(li);
+      });
+
+      const sel = filaOrdenada.find(p => p.id === state.pacienteSelecionadoMedicoId) || filaOrdenada[0];
+      if (sel) {
+        state.pacienteSelecionadoMedicoId = sel.id;
+        document.getElementById('detalhe-paciente-medico').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>Protocolo #${sel.id} — ${sel.nome} (${sel.idade} anos)</strong>
+            <span class="risk-pill ${sel.risco}">${sel.riscoTitulo}</span>
+          </div>
+          <p><strong>Unidade:</strong> ${sel.unidade}</p>
+          <p><strong>Sintomas:</strong> ${sel.sintomas.join(', ')}</p>
+          <p><strong>Sinais Vitais:</strong> ${sel.sinaisVitais} | <strong>Dor:</strong> ${sel.dor}/10</p>
+          <p style="margin-top:8px;"><strong>Relato:</strong> "${sel.descricao}"</p>
+        `;
+        document.getElementById('medico-prescricao').value = sel.receita || '';
+      }
+    }
+
+    function assinarReceita() {
+      const textoReceita = document.getElementById('medico-prescricao').value.trim();
+      if (!textoReceita) {
+        alert('Digite a prescrição antes de assinar.');
+        return;
+      }
+      const pac = state.filaMedica.find(p => p.id === state.pacienteSelecionadoMedicoId);
+      if (!pac) return;
+
+      pac.receita = textoReceita + `\n\n--- Assinado Digitalmente (ICP-Brasil) ---\n${state.medicoAtivo}`;
+      if (state.pacienteAtual && state.pacienteAtual.id === pac.id) {
+        document.getElementById('texto-receita-paciente').textContent = pac.receita;
+      }
+      alert(`✅ Receita digital enviada para ${pac.nome}!`);
+    }
+
+    function simularBanca(tipo) {
+      const presets = {
+        verde: {
+          nome: 'Mariana Souza Lima', idade: 29, unidade: 'UBS Central - Atendimento Municipal (SUS)',
+          duracao: 'dias', temp: '36.9', spo2: '98', pressao: '115/75', dor: '2',
+          sintomas: ['dor_garganta_coriza'], descricao: 'Dor de garganta leve desde ontem e coriza.'
+        },
+        amarelo: {
+          nome: 'Roberto Carlos Nogueira', idade: 52, unidade: 'UPA 24h - Pronto Atendimento',
+          duracao: 'hoje', temp: '38.8', spo2: '95', pressao: '140/90', dor: '7',
+          sintomas: ['febre_alta', 'vomito_persistente'], descricao: 'Febre alta desde hoje cedo com tontura.'
+        },
+        vermelho: {
+          nome: 'Antônio José Ferreira', idade: 64, unidade: 'UPA 24h - Pronto Atendimento',
+          duracao: 'agora', temp: '36.5', spo2: '88', pressao: '170/110', dor: '9',
+          sintomas: ['dor_peito', 'falta_ar'], descricao: 'Dor forte em aperto no peito há 20 minutos.'
+        }
+      };
+
+      const p = presets[tipo];
+      mudarAba('view-paciente', document.querySelector('.role-btn'));
+      document.getElementById('pac-nome').value = p.nome;
+      document.getElementById('pac-idade').value = p.idade;
+      document.getElementById('pac-unidade').value = p.unidade;
+      document.getElementById('pac-duracao').value = p.duracao;
+      document.getElementById('pac-temp').value = p.temp;
+      document.getElementById('pac-saturacao').value = p.spo2;
+      document.getElementById('pac-pressao').value = p.pressao;
+      document.getElementById('pac-dor').value = p.dor;
+      document.getElementById('valor-dor').textContent = p.dor;
+      document.getElementById('pac-descricao').value = p.descricao;
+
+      document.querySelectorAll('input[name="sintoma"]').forEach(cb => {
+        cb.checked = p.sintomas.includes(cb.value);
+      });
+
+      gerarPulseira();
+    }
+
+    function reiniciarFluxo() {
+      document.getElementById('pac-nome').value = '';
+      document.getElementById('pac-idade').value = '';
+      document.getElementById('pac-temp').value = '';
+      document.getElementById('pac-saturacao').value = '';
+      document.getElementById('pac-pressao').value = '';
+      document.getElementById('pac-dor').value = '2';
+      document.getElementById('valor-dor').textContent = '2';
+      document.getElementById('pac-descricao').value = '';
+      document.querySelectorAll('input[name="sintoma"]').forEach(cb => cb.checked = false);
+
+      mudarAba('view-paciente', document.querySelector('.role-btn'));
+      voltarTriagem();
+    }
+
+    renderFilaMedica();
+  </script>
+</body>
+</html>
