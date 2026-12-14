@@ -45,6 +45,7 @@
       <div class="banca-actions">
         <button type="button" class="sim-btn sim-verde" onclick="simularBanca('verde')">Simular Caso Leve (Verde)</button>
         <button type="button" class="sim-btn sim-amarelo" onclick="simularBanca('amarelo')">Simular Caso Moderado (Amarelo)</button>
+        <button type="button" class="sim-btn" style="background:#f97316;color:#fff;border:none;" onclick="simularBanca('laranja')">Simular Muito Urgente (Laranja)</button>
         <button type="button" class="sim-btn sim-vermelho" onclick="simularBanca('vermelho')">Simular Emergência (Vermelho)</button>
         <button type="button" class="sim-btn sim-reset" onclick="reiniciarFluxo()">
           <i class="fa-solid fa-rotate-right"></i> Reiniciar Fluxo
@@ -823,8 +824,13 @@
         },
         amarelo: {
           nome: 'Roberto Carlos Nogueira', idade: 52, unidade: 'UPA 24h - Pronto Atendimento',
-          duracao: 'hoje', temp: '38.8', spo2: '95', pressao: '140/90', dor: '7',
-          sintomas: ['febre_alta', 'vomito_persistente'], descricao: 'Febre alta desde hoje cedo com tontura.'
+          duracao: 'hoje', temp: '37.8', spo2: '96', pressao: '130/85', dor: '5',
+          sintomas: ['vomito_persistente'], descricao: 'Vômitos persistentes e tontura desde hoje cedo, sem falta de ar.'
+        },
+        laranja: {
+          nome: 'Fernanda Oliveira Costa', idade: 58, unidade: 'UPA 24h - Pronto Atendimento',
+          duracao: 'hoje', temp: '39.2', spo2: '92', pressao: '150/95', dor: '7',
+          sintomas: ['febre_alta'], descricao: 'Febre alta persistente e queda de oxigenação nas últimas horas.'
         },
         vermelho: {
           nome: 'Antônio José Ferreira', idade: 64, unidade: 'UPA 24h - Pronto Atendimento',
